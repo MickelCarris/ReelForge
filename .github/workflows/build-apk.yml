@@ -59,7 +59,13 @@ jobs:
           '
 
           npm install
-          npm run build
+
+          if [ ! -f "src/vite-env.d.ts" ]; then
+            mkdir -p src
+            echo '/// <reference types="vite/client" />' > src/vite-env.d.ts
+          fi
+
+          npx vite build
 
       - name: Sync Capacitor & Build APK
         run: |
