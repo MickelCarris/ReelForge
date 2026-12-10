@@ -1,0 +1,23 @@
+name: Forge AI Auto Workflow
+on:
+  schedule:
+    - cron: '0 3 * * *' # Runs daily at 8:30 AM IST
+  workflow_dispatch: # Also lets you click "Run workflow" manually anytime
+
+jobs:
+  run-forge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip if needed
+        run: |
+          if ls *.zip 1> /dev/null 2>&1; then
+            unzip -o "*.zip"
+          fi
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install & Run
+        run: |
+          npm install
+          npm start
