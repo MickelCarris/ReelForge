@@ -29,7 +29,7 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Locate project, install dependencies & build web app
+      - name: Locate project, fix package versions & build web app
         run: |
           if ls *.zip 1> /dev/null 2>&1; then
             unzip -o "*.zip"
@@ -47,6 +47,17 @@ jobs:
           echo "Found project in: $APP_DIR"
 
           cd "$APP_DIR"
+          node -e '
+            const fs = require("fs");
+            const pkg = JSON.parse(fs.readFileSync("package.json", "utf8"));
+            for (const section of ["dependencies", "devDependencies"]) {
+              if (pkg[section] && pkg[section]["@types/react-dom"] && pkg[section]["@types/react-dom"].includes("18.3.15")) {
+                pkg[section]["@types/react-dom"] = "^18.3.1";
+              }
+            }
+            fs.writeFileSync("package.json", JSON.stringify(pkg, null, 2));
+          '
+
           npm install
           npm run build
 
